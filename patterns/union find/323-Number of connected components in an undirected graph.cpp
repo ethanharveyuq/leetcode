@@ -8,9 +8,10 @@ int find(int x, vector<int>& parents) {
     return root;
 }
 
-void unionf(int x, int y, vector<int>& parents, vector<int>& ranks) {
+int unionf(int x, int y, vector<int>& parents, vector<int>& ranks) {
     int rx = ranks[find(x, parents)];
     int ry = ranks[find(y, parents)];
+    if (rx == ry) return 0;
     if (ranks[rx] > ranks[ry]) {
         parents[ry] = rx;
         ranks[rx] += ranks[ry];
@@ -18,6 +19,7 @@ void unionf(int x, int y, vector<int>& parents, vector<int>& ranks) {
         parents[rx] = ry;
         ranks[ry] += ranks[rx];
     }  
+    return 1;
 }
 
 
@@ -35,10 +37,7 @@ int solution(int n, vector<vector<int>> edges) {
     for (int i = 0; i < edges.size(); i++) {
         int x = edges[i][0];
         int y = edges[i][1];
-        if (find(x, parents) != find(y, parents)) {
-            components--; // joining two comps
-            unionf(x, y, parents);
-        }
+        components -= unionf(x, y, parents, ranks);
     }
 
     return components;
